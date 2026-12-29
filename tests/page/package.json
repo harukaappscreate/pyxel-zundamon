@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node test_page.mjs" },
+  "devDependencies": { "jsdom": "^31.0.0", "pyodide": "314.0.8" }
+}

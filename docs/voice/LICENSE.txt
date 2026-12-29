@@ -1,0 +1,41 @@
+About the numbers in this folder (sounds.bin, speaking.bin, bursts.bin)            日本語は下にあります
+
+VOICEVOX:ずんだもん
+
+- They are NOT under the MIT License.
+- There are no recordings in here. These are numbers measured from speech that VOICEVOX (character: Zundamon, style: normal) made, and
+  numbers learned from the lengths and pitches that VOICEVOX gave. bursts.bin holds rows of short sounds made to resemble the bursts of
+  t, k and p. Nobody looked into the voice model of VOICEVOX.
+- Whoever uses them has to follow the guideline for the voice of Zundamon (Japanese):
+  https://zunko.jp/con_ongen_kiyaku.html
+- When you publish sound or MML made with these numbers, write "VOICEVOX:ずんだもん".
+- When you allow others to use such sound, they have to be bound to the same rules, and to pass them on in the same way. The terms of VOICEVOX say so:
+  https://voicevox.hiroshiba.jp/term/
+  https://github.com/VOICEVOX/voicevox_vvm/blob/main/TERMS.txt
+- The guideline forbids, among others: politics and religion, attacking or supporting a person or a group, content meant to mislead,
+  selling "get rich" information, anything against public order and morals, adult entertainment, and use by or for organized crime.
+- Neither the guideline nor the terms of VOICEVOX say whether numbers measured from such speech may be passed on. It is neither allowed
+  nor forbidden there.
+
+An unofficial work by haruka_apps, not affiliated with the rights holders of Zundamon or with VOICEVOX. No warranty.
+
+--------------------------------------------------------------------------------------------------------------------------------
+
+このフォルダーの数字（sounds.bin、speaking.bin、bursts.bin）について
+
+VOICEVOX:ずんだもん
+
+- MIT ライセンスではありません。
+- 録音は入っていません。VOICEVOX（キャラクター：ずんだもん、ノーマル）が作った音声を測った数字と、VOICEVOX が出した「音の長さと高さ」から
+  学んだ数字です。bursts.bin は、t、k、p のはじける音に似せて作った、短い音のならびです。VOICEVOX の音声モデルの中身は見ていません。
+- 使うときは、ずんだもんの音源利用ガイドラインに従ってください。
+  https://zunko.jp/con_ongen_kiyaku.html
+- この数字で作った音や MML を公開するときは「VOICEVOX:ずんだもん」と書いてください。
+- その音をほかの人に使ってもらうときは、その人にも同じ決まりを守る約束をしてもらい、さらに先の人にも同じようにしてもらってください。
+  VOICEVOX の利用規約に、そう書かれています。
+- 次のような使い方は、ガイドラインで禁止されています：政治や宗教の活動、特定の人や団体への攻撃や応援、わざと誤解させる内容、情報商材、
+  公序良俗に反する使い方、風俗営業、反社会的勢力による利用。
+- 音声を測った数字を配ってよいかどうかは、ガイドラインにも VOICEVOX の利用規約にも書かれていません。よいとも、だめとも書かれていない、
+  ということです。
+
+haruka_apps が作った非公式の物です。ずんだもんの公式や VOICEVOX とは関係ありません。無保証です。

@@ -1,0 +1,14 @@
+{
+ "bursts.bin": {
+  "size": 7640,
+  "sha256": "de2c27c42cae25d11d2531fe9d05cc78202767f3534c983131e0caae1d7d479a"
+ },
+ "sounds.bin": {
+  "size": 2431460,
+  "sha256": "f83606e24fd487ef8e6c66d75a68dd32963792105170ac581505414cb5e59497"
+ },
+ "speaking.bin": {
+  "size": 177433,
+  "sha256": "219523b3690eef9c92bd3fb67c02885877ce04e37b727c8d537b616247b91063"
+ }
+}

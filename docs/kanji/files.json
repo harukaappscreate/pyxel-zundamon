@@ -1,0 +1,42 @@
+{
+ "char_def.bin.gz": {
+  "size": 765,
+  "sha256": "796742efb0916eed2be03d8affaac9407e9ba325df4795c62bed368649adaa38"
+ },
+ "dict.trie.gz": {
+  "size": 4070334,
+  "sha256": "f55b686ea6f5cf50f1799720b6aea46f1bde0ca030480a466d27fcd8159c0ab1"
+ },
+ "dict.vals.gz": {
+  "size": 2966423,
+  "sha256": "9882c5cb5722a96fd1499684a25c9a5b510fe4b0b957b895b20af6e68c114d36"
+ },
+ "dict.valsidx.gz": {
+  "size": 938830,
+  "sha256": "fcc940138c9ab3647f96ea4ad204608b31d993d2c1dca6b686d4fa388d01a9fe"
+ },
+ "dict.words.gz": {
+  "size": 5452954,
+  "sha256": "6297f7269c1ac1c74548155acf3d49ca0aed6e9ec085d20174973c42c7b64af2"
+ },
+ "dict.wordsidx.gz": {
+  "size": 1185091,
+  "sha256": "57e95c88afa3f521f954d35f4c656f59f6458ce8220d83ee950a5a17dec329df"
+ },
+ "kanji_reader.wasm.gz": {
+  "size": 517744,
+  "sha256": "dad339b8ce1ded5c060dac1b40904cf222b490912c16e09014a30f795ff56bec"
+ },
+ "matrix.mtx.gz": {
+  "size": 1835118,
+  "sha256": "cef3dfa67b4cb59ec3b0aa5ce513f84f2a4185867c47cb020eee0c3a69b29f80"
+ },
+ "metadata.json.gz": {
+  "size": 319,
+  "sha256": "ee948cb7d29c0e38e454c3191613fb5a8fc1bb57499666d687396d7f17add7a5"
+ },
+ "unk.bin.gz": {
+  "size": 680,
+  "sha256": "ae7cc1de6479f471f1c959272ba94d9db72e6e25b9736d2617d9ba9e9c9e89d2"
+ }
+}

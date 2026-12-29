@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Pyxel screen</title>
+    <script>
+      // app.js puts the MML in here, and player.py takes it out and plays it.
+      // voiceState: "" until Pyxel runs, then "ready" or "playing". "failed" if Pyxel did not load
+      window.voiceQueue = [];
+      window.voiceStop = false;
+      window.voiceState = "";
+    </script>
+    <script src="https://kitao.dev/pyxel/3.0.8/pyxel.js" onerror="voiceState = 'failed'"></script>
+  </head>
+  <body>
+    <pyxel-run root="." name="player.py"></pyxel-run>
+  </body>
+</html>

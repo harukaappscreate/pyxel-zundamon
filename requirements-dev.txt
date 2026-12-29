@@ -1,0 +1,4 @@
+pyxel==3.0.8
+numpy
+jpreprocess==0.2.0
+pytest

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pyxel Zundamon (unofficial): type Japanese, and Pyxel imitates the voice of Zundamon</title>
+    <meta name="description" content="Type Japanese, and Pyxel speaks it with its built-in tones only, imitating the voice VOICEVOX:ずんだもん. The MML can be copied. An unofficial project." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Pyxel Zundamon（非公式）" />
+    <meta property="og:description" content="文字を入れると、Pyxel の標準の音だけで、ずんだもんの声をまねてしゃべります。非公式。VOICEVOX:ずんだもん" />
+    <meta property="og:url" content="https://harukaappscreate.github.io/pyxel-zundamon/" />
+    <meta property="og:image" content="https://harukaappscreate.github.io/pyxel-zundamon/card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="top">
+          <h1>Pyxel Zundamon <small><span class="en">(unofficial)</span><span class="ja">（非公式）</span></small></h1>
+          <button type="button" id="language" lang="ja">日本語</button>
+        </div>
+        <p class="en">
+          Type Japanese, and Pyxel speaks it, imitating the voice of Zundamon (ずんだもん).
+          It uses only the built-in sounds of Pyxel: four triangle waves.
+        </p>
+        <p class="ja">文字を入れると、Pyxel が、ずんだもんの声をまねてしゃべります。使っているのは、Pyxel の標準の音（三角波4つ）だけです。</p>
+        <p class="credit en">Voice: <strong>VOICEVOX:ずんだもん</strong></p>
+        <p class="credit ja">声のもと：<strong>VOICEVOX:ずんだもん</strong></p>
+        <p class="small en">
+          There are no recordings in the page. Speech made with VOICEVOX was measured, and the page makes the sounds of Pyxel from that table of numbers.
+          <strong>Unofficial</strong>: made by one person, not affiliated with the rights holders of Zundamon, with VOICEVOX, Pyxel or their makers. No warranty.
+          If the rights holders ask for it, this work will be taken down.
+        </p>
+        <p class="small ja">
+          録音は入っていません。VOICEVOX が作った声を測って数字の表にし、その表から Pyxel の音を作っています。
+          <strong>非公式</strong>：1人で作った物で、ずんだもんの公式、VOICEVOX、Pyxel、それぞれの作者とは関係ありません。無保証です。
+          権利者の方から求めがあれば、公開を止めます。
+        </p>
+        <p class="small en">
+          <a href="https://github.com/yusei-games/mml-voice">mml-voice</a> by yusei-games showed that MML alone can speak Japanese.
+          This page began there.
+        </p>
+        <p class="small ja">
+          MML だけで日本語をしゃべれることは、yusei-games さんの
+          <a href="https://github.com/yusei-games/mml-voice">mml-voice</a> が見せてくれました。このページは、そこから始まりました。
+        </p>
+      </header>
+
+      <section class="talk">
+        <iframe id="player" src="player.html" title="The Pyxel screen that speaks" tabindex="-1"></iframe>
+        <div class="write">
+          <label for="text"><span class="en">Text to speak (Japanese)</span><span class="ja">しゃべる文</span></label>
+          <textarea id="text" rows="5" spellcheck="false" lang="ja">こんにちは！ ぼくはずんだもんなのだ。</textarea>
+          <div class="samples" id="samples" role="group" aria-label="Example texts"></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="speak" class="main"><span class="en">Speak</span><span class="ja">しゃべる</span></button>
+        <button type="button" id="stop"><span class="en">Stop</span><span class="ja">止める</span></button>
+        <div class="status">
+          <p id="status" role="status"></p>
+          <progress id="progress" max="1" value="0"></progress>
+        </div>
+      </div>
+
+      <p class="small en">
+        The first visit loads about 34 MB, later ones almost nothing. Your text is sent nowhere.
+        Only if you open the link to MML Studio does the finished MML go to kitao.dev.
+      </p>
+      <p class="small ja">
+        初めて開くときに、約34MB を読み込みます。2回目からは、ほとんど読み込みません。入れた文は、どこにも送りません。
+        MML Studio のリンクを開いたときだけ、できた MML が kitao.dev に届きます。
+      </p>
+
+      <section class="rules">
+        <h2><span class="en">Before you use it</span><span class="ja">使う前に</span></h2>
+        <p class="en">There are rules for the voice of Zundamon. It must not be used for:</p>
+        <p class="ja">この声には、ずんだもんの音源の決まりがあります。次のような使い方はできません。</p>
+        <ul class="en">
+          <li>politics or religion</li>
+          <li>attacking or supporting a person or a group</li>
+          <li>content that is meant to mislead, or selling “get rich” information</li>
+          <li>anything against public order and morals, adult entertainment, or anything by or for organized crime</li>
+        </ul>
+        <ul class="ja">
+          <li>政治や宗教の活動</li>
+          <li>特定の人や団体を、攻撃したり、応援したりすること</li>
+          <li>わざと誤解させる内容や、情報商材</li>
+          <li>公序良俗に反する使い方、風俗営業、反社会的勢力による利用</li>
+        </ul>
+        <p class="en">
+          Please read all of them in the <a href="https://zunko.jp/con_ongen_kiyaku.html">official guideline for the voice</a> (Japanese).
+          When you publish sound or MML made here, write “VOICEVOX:ずんだもん”. Anyone you allow to use it must keep to the same rules, too.
+        </p>
+        <p class="ja">
+          全部の決まりは、<a href="https://zunko.jp/con_ongen_kiyaku.html">公式の音源利用ガイドライン</a>で確かめてください。
+          作った音や MML を公開するときは、「VOICEVOX:ずんだもん」と書いてください。それをほかの人に使ってもらうときは、その人にも同じ決まりを守る約束をしてもらってください。
+        </p>
+      </section>
+
+      <details>
+        <summary><span class="en">Change the way of speaking</span><span class="ja">話し方を変える</span></summary>
+        <div class="style">
+          <label><span class="en">Speed</span><span class="ja">速さ</span> <output id="speed-value"></output>
+            <input type="range" id="speed" min="0.6" max="1.6" step="0.05" value="1" /></label>
+          <label><span class="en">Pitch</span><span class="ja">高さ</span> <output id="pitch-value"></output>
+            <input type="range" id="pitch" min="-7" max="7" step="1" value="0" /></label>
+          <label><span class="en">Intonation</span><span class="ja">抑揚</span> <output id="intonation-value"></output>
+            <input type="range" id="intonation" min="0" max="2" step="0.1" value="1" /></label>
+        </div>
+      </details>
+
+      <section id="mml" hidden>
+        <h2><span class="en">The MML of this voice</span><span class="ja">この声の MML</span></h2>
+        <p>
+          <span class="en">Pyxel alone plays it. Play the four pieces on channels 0 to 3 at the same time.</span>
+          <span class="ja">Pyxel だけで鳴ります。4本を、チャンネル0〜3で同時に鳴らしてください。</span>
+          <span id="mml-size"></span>
+        </p>
+        <ol id="channels" start="0"></ol>
+        <div class="buttons">
+          <button type="button" id="copy-all"><span class="en">Copy all four</span><span class="ja">4本まとめてコピー</span></button>
+          <button type="button" id="copy-python"><span class="en">Copy as Python</span><span class="ja">Python の形でコピー</span></button>
+          <button type="button" id="save"><span class="en">Save as a file</span><span class="ja">ファイルに保存</span></button>
+        </div>
+        <div class="buttons" id="studio" hidden>
+          <a class="button" id="open-studio" target="_blank" rel="noopener"><span class="en">Open in Pyxel MML Studio</span><span class="ja">Pyxel MML Studio で開く</span></a>
+          <button type="button" id="copy-studio"><span class="en">Copy that link</span><span class="ja">そのリンクをコピー</span></button>
+        </div>
+        <p class="small" id="studio-long" hidden>
+          <span class="en">This MML is too long for a link to Pyxel MML Studio.</span>
+          <span class="ja">この MML は長いので、Pyxel MML Studio のリンクにはできません。</span>
+        </p>
+        <p id="copied" role="status"></p>
+        <p class="small en">When you publish it, please write: <em>VOICEVOX:ずんだもん</em></p>
+        <p class="small ja">公開するときは、こう書いてください：<em>VOICEVOX:ずんだもん</em></p>
+      </section>
+
+      <section class="notes">
+        <h2><span class="en">How to write</span><span class="ja">書き方</span></h2>
+        <ul class="en">
+          <li><span lang="ja">ー</span> makes a sound longer, <span lang="ja">〜</span> makes it long with a wavering voice.</li>
+          <li>If a kanji is read the wrong way, write the reading behind it: <span lang="ja">市場《いちば》</span>.</li>
+          <li>Common English words are read. Other ones are spelled letter by letter.</li>
+          <li>Texts from Aozora Bunko can be pasted with their marks <span lang="ja">《》</span> and <span lang="ja">［＃…］</span>.</li>
+        </ul>
+        <ul class="ja">
+          <li>「ー」で伸ばし、「〜」で声を揺らしながら長く伸ばします。</li>
+          <li>漢字の読みがちがうときは、「市場《いちば》」のように書くと、その読みになります。</li>
+          <li>よく使う英語の言葉は読めます。ほかの英語は、1文字ずつ読みます。</li>
+          <li>青空文庫の文は、《》や［＃…］の印が付いたまま貼れます。</li>
+        </ul>
+      </section>
+
+      <footer>
+        <p class="en">
+          Readings and accents come from <a href="https://github.com/jpreprocess/jpreprocess">jpreprocess</a> and the NAIST Japanese Dictionary
+          (<a href="kanji/LICENSES.txt">licences</a>), the sound from <a href="https://github.com/kitao/pyxel">Pyxel</a>, and the voice that is imitated from
+          <a href="https://voicevox.hiroshiba.jp/">VOICEVOX</a>. The program is under the MIT License. The numbers of the voice (the folder voice) are not: they have
+          <a href="voice/LICENSE.txt">rules of their own</a>.
+          <a href="https://github.com/harukaappscreate/pyxel-zundamon">Program and notes on GitHub</a>.
+        </p>
+        <p class="ja">
+          漢字の読みと上げ下げは <a href="https://github.com/jpreprocess/jpreprocess">jpreprocess</a> と NAIST Japanese Dictionary
+          （<a href="kanji/LICENSES.txt">ライセンス</a>）、音は <a href="https://github.com/kitao/pyxel">Pyxel</a>、
+          もとの声は <a href="https://voicevox.hiroshiba.jp/">VOICEVOX</a> を使っています。
+          プログラムは MIT ライセンスです。声の数字（voice フォルダー）は MIT ではなく、<a href="voice/LICENSE.txt">別の決まり</a>があります。
+          <a href="https://github.com/harukaappscreate/pyxel-zundamon">プログラムと説明（GitHub）</a>
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
