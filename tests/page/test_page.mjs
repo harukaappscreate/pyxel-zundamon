@@ -175,10 +175,59 @@ set("pitch", -5);
 assert.notDeepEqual(await speak("こんにちは！ ぼくはずんだもんなのだ。"), results.hello);
 set("pitch", 0);
 
+console.log("How many channels: four, unless another number is chosen");
+assert.ok(Object.values(results).every((mml) => mml.length === 4));
+assert.equal($("channels-select").value, "4");
+assert.ok(!$("channels-select").closest("details"), "it can be seen without opening anything");
+const TOLD = {
+  1: [/使うのは1チャンネルだけ/, "MML をコピー", /^MMLをコピーしました/, /on one channel/, "Copy the MML", /残りの3つ/, /other three/],
+  2: [/2本を、チャンネル0〜1で/, "2本まとめてコピー", /^2本をコピーしました/, /the 2 pieces on channels 0 to 1/, "Copy all 2", /残りの2つ/, /other two/],
+  3: [/3本を、チャンネル0〜2で/, "3本まとめてコピー", /^3本をコピーしました/, /the 3 pieces on channels 0 to 2/, "Copy all 3", /残りの1つ/, /the other one for/],
+  4: [/4本を、チャンネル0〜3で/, "4本まとめてコピー", /^4本をコピーしました/, /the 4 pieces on channels 0 to 3/, "Copy all 4", /数を減らすと/, /With fewer/],
+};
+const choose = (count) => {
+  $("channels-select").value = String(count);
+  $("channels-select").dispatchEvent(new window.Event("change", { bubbles: true }));
+};
+for (const count of [3, 2, 1, 4]) {
+  choose(count);
+  assert.match($("channels-free").textContent, /「しゃべる」で作り直します。$/);
+  const mml = await speak("ずんだもんなのだ。");
+  assert.equal(mml.length, count);
+  assert.ok(player.voiceQueue.every((piece) => piece.length === count));
+  assert.equal($("channels").children.length, count);
+  const [pieces, button, copied, english, englishButton, free, englishFree] = TOLD[count];
+  assert.match($("channels-free").textContent, free);
+  assert.doesNotMatch($("channels-free").textContent, /作り直します/);
+  assert.match($("mml-pieces").textContent, pieces);
+  assert.equal($("copy-all").textContent, button);
+  click("copy-all");
+  await sleep(10);
+  assert.deepEqual(clipboard.trim().split("\n"), mml);
+  assert.match($("copied").textContent, copied);
+  click("copy-python");
+  await sleep(10);
+  assert.equal(clipboard.match(/^ {4}"T80000/gm).length, count);
+  // What the page says is about the MML that is there, not about the next choice
+  click("language");
+  assert.match($("channels-free").textContent, englishFree);
+  choose(count === 4 ? 1 : 4);
+  assert.match($("channels-free").textContent, /Press Speak again\.$/);
+  assert.match($("mml-pieces").textContent, english);
+  assert.equal($("copy-all").textContent, englishButton);
+  click("language");
+  await until(() => !$("studio").hidden, "the link");
+  const packed = atob(new URL($("open-studio").href).searchParams.get("mml").replace(/-/g, "+").replace(/_/g, "/"));
+  const plain = new Blob([Uint8Array.from(packed, (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  assert.deepEqual((await new Response(plain).text()).split(";"), mml);
+  results[`channels${count}`] = mml;
+}
+
 console.log("Copying and saving");
+choose(3);
 const whole = await speak("ずんだもちを、いっしょに食べるのだ。");
 const rows = [...$("channels").querySelectorAll("button")];
-assert.equal(rows.length, 4);
+assert.equal(rows.length, 3);
 for (const [channel, button] of rows.entries()) {
   button.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   await sleep(10);
@@ -195,6 +244,7 @@ await sleep(10);
 assert.match(clipboard, /VOICEVOX:ずんだもん/);
 results.python = clipboard;
 results.mochi = whole;
+choose(4);
 
 console.log("The link to MML Studio");
 await until(() => !$("studio").hidden || !$("studio-long").hidden, "the link, or that it is too long");
@@ -203,7 +253,7 @@ if (!$("studio").hidden) {
   assert.equal(url.origin + url.pathname, "https://kitao.dev/pyxel/mml-studio/");
   const raw = atob(url.searchParams.get("mml").replace(/-/g, "+").replace(/_/g, "/"));
   const stream = new Blob([Uint8Array.from(raw, (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-  assert.deepEqual((await new Response(stream).text()).split(";", 4), whole);
+  assert.deepEqual((await new Response(stream).text()).split(";"), whole);
 } else console.log("  too long for a link");
 
 console.log("A long text: begins with the first sentence, and all of it can be copied");

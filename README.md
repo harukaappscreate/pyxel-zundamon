@@ -4,14 +4,17 @@
 
 ### ▶ [Listen in the browser](https://harukaappscreate.github.io/pyxel-zundamon/)
 
-[![A text is chosen on the page, Speak is pressed, and the robot on the Pyxel screen moves its mouth](images/demo.gif)](https://harukaappscreate.github.io/pyxel-zundamon/)
+[![Speak is pressed on the page, and the robot on the Pyxel screen moves its mouth, first with four channels, then with one](images/demo.gif)](https://harukaappscreate.github.io/pyxel-zundamon/)
 
 *A GIF has no sound. You can hear the voice on the page.*
 
 Voice: **VOICEVOX:ずんだもん**
 
-It uses only the built-in sounds of Pyxel: four triangle waves. There are no recordings and no extra tones in it. The result is four pieces of MML that play on
+It uses only a built-in sound of Pyxel, the triangle wave. There are no recordings and no extra tones in it. The result is four pieces of MML that play on
 channels 0 to 3 at the same time.
+
+**For a game**, choose three, two or one channel instead. Then there are as many pieces of MML, and the other channels are free for music and sounds. Fewer channels sound a
+little different, so listen and take the one you like.
 
 > An **unofficial** work by one person, not affiliated with the rights holders of Zundamon, with VOICEVOX, Pyxel or their makers. No warranty.
 > If the rights holders ask for it, this work will be taken down.
@@ -50,8 +53,9 @@ channels 0 to 3 at the same time.
 1. **Reading:** the dictionary turns the text into kana and accents (`pyxel_voice/`, `zundamon/words.py`).
 2. **The way of speaking:** a small table of about 190,000 numbers gives the length of each sound, and how its pitch and loudness move (`zundamon/prosody.py`).
 3. **The colour of the voice:** for each "sound before, consonant, vowel", what was measured is taken from a table and joined (`zundamon/table.py`).
-4. **Triangle waves:** for each period of the voice (about 1/400 of a second), the four triangle waves closest to it are chosen. The waves start again at the
-   beginning of each period (`solver/solver.c`, WebAssembly in a browser).
+4. **Triangle waves:** for each period of the voice (about 1/400 of a second), the triangle waves closest to it are chosen, one for each channel. With a single channel,
+   the periods take turns: one is closer to the low part of the voice, the next to the high part. The waves start again at the beginning of each period
+   (`solver/solver.c`, WebAssembly in a browser).
 5. **Bursts:** the beginnings of t, k and p are replaced by rows of short sounds that resemble the original voice (`zundamon/burst.py`).
 6. **MML:** all of it is written in a form that Pyxel plays as it is (`zundamon/mml.py`).
 
@@ -62,7 +66,7 @@ What you type is sent nowhere. Only if you open the link to MML Studio does the 
 When a new note comes, Pyxel first finishes the step of the wave that is under way (1/32 of a wave). So the waves would start a little late, differently in each period,
 and that is heard as noise. Therefore there is a note between them that is too high and too short to hear (`Y10500C192`).
 
-A burst, as at the beginning of と (to), lasts only 10 to 20 milliseconds. Made of four waves whose pitches tremble a little, it sounds like a chord, and the voice seems to
+A burst, as at the beginning of と (to), lasts only 10 to 20 milliseconds. Made of waves whose pitches tremble a little, it sounds like a chord, and the voice seems to
 begin twice, like an echo. Rows of short sounds of 0.4 to 2 milliseconds, fitted to the shape of the original, come closer to it.
 
 ## Run it
@@ -95,7 +99,8 @@ cd tests/page && npm install && npm test   # tests of the page (Node.js 22.15 or
 ## How AI was used
 
 haruka_apps had the idea, chose the voice and listened. An AI (Claude) wrote the programs and did the measuring. Another one (Claude) checked it all and added the
-English page and notes.
+English page and notes. One to four channels to choose from
+was an idea of haruka_apps, too: an AI tried out many ways, haruka_apps listened and chose, and Claude checked the result and put it in.
 
 ## License
 

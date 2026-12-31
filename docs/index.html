@@ -23,9 +23,9 @@
         </div>
         <p class="en">
           Type Japanese, and Pyxel speaks it, imitating the voice of Zundamon (ずんだもん).
-          It uses only the built-in sounds of Pyxel: four triangle waves.
+          It uses only a built-in sound of Pyxel, the triangle wave, on four channels. It also speaks with three, two or one, so there is room for the music of a game.
         </p>
-        <p class="ja">文字を入れると、Pyxel が、ずんだもんの声をまねてしゃべります。使っているのは、Pyxel の標準の音（三角波4つ）だけです。</p>
+        <p class="ja">文字を入れると、Pyxel が、ずんだもんの声をまねてしゃべります。使っているのは、Pyxel の標準の三角波4つだけです。3つ、2つ、1つでもしゃべるので、ゲームの曲や効果音に、残りを使えます。</p>
         <p class="credit en">Voice: <strong>VOICEVOX:ずんだもん</strong></p>
         <p class="credit ja">声のもと：<strong>VOICEVOX:ずんだもん</strong></p>
         <p class="small en">
@@ -56,6 +56,17 @@
           <div class="samples" id="samples" role="group" aria-label="Example texts"></div>
         </div>
       </section>
+
+      <div class="choose">
+        <label for="channels-select"><span class="en">Channels it uses</span><span class="ja">使うチャンネルの数</span></label>
+        <select id="channels-select" aria-describedby="channels-free">
+          <option value="4" selected>4</option>
+          <option value="3">3</option>
+          <option value="2">2</option>
+          <option value="1">1</option>
+        </select>
+        <span id="channels-free" class="small" role="status"></span>
+      </div>
 
       <div class="actions">
         <button type="button" id="speak" class="main"><span class="en">Speak</span><span class="ja">しゃべる</span></button>
@@ -116,13 +127,12 @@
       <section id="mml" hidden>
         <h2><span class="en">The MML of this voice</span><span class="ja">この声の MML</span></h2>
         <p>
-          <span class="en">Pyxel alone plays it. Play the four pieces on channels 0 to 3 at the same time.</span>
-          <span class="ja">Pyxel だけで鳴ります。4本を、チャンネル0〜3で同時に鳴らしてください。</span>
+          <span id="mml-pieces"></span>
           <span id="mml-size"></span>
         </p>
         <ol id="channels" start="0"></ol>
         <div class="buttons">
-          <button type="button" id="copy-all"><span class="en">Copy all four</span><span class="ja">4本まとめてコピー</span></button>
+          <button type="button" id="copy-all"></button>
           <button type="button" id="copy-python"><span class="en">Copy as Python</span><span class="ja">Python の形でコピー</span></button>
           <button type="button" id="save"><span class="en">Save as a file</span><span class="ja">ファイルに保存</span></button>
         </div>

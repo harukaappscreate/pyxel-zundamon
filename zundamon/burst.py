@@ -18,7 +18,10 @@ BEFORE_MS = 2                # a copy begins this long before its click
 HUSH_MS = 7                  # so long before the copy there is silence: the solver begins a click too early
 SHORTEST_MS = 6              # a shorter click lies inside the voice already
 LONGEST_MS = 40              # of a longer sound only the beginning is copied, the solver goes on
+SOON_MS = 14                 # copies whose voice begins so soon after the click are taken first
+LATER_MS = 2                 # the voice begins at most this long after its place
 LOUDER, SOFTER = 2.5, 0.25   # how far the strength of a copy may be changed
+ALONE = 2.0                  # with one channel its wave stands for all four, and is made louder by this much at most
 EDGE = 0.06                  # a click begins where its power is this share of the strongest
 
 
@@ -47,13 +50,20 @@ class Bursts:
             self.copies.setdefault((consonant, vowel), []).append(Copy(span, click, voice, strength, waves))
 
     def find(self, consonant, vowel, span):
-        """The copy whose length is nearest, if one is near enough."""
-        copies = self.copies.get((consonant, vowel))
-        if not copies:
-            return None
-        copy = min(copies, key=lambda each: abs(each.length - span))
-        near = max(6 * mml.TICKS_PER_MS, 0.35 * span)
-        return copy if abs(copy.length - span) <= near else None
+        """(the copy to use, the copy whose length is nearest), None where no one is near enough.
+
+        In some copies the voice begins 20 ms after the click. There one hears both, like an echo. So one whose voice
+        follows soon is taken, even if its length fits less well.
+        """
+        copies = self.copies.get((consonant, vowel), ())
+
+        def nearest(some, near):
+            copy = min(some, key=lambda each: abs(each.length - span), default=None)
+            return copy if copy and abs(copy.length - span) <= near else None
+
+        usual = nearest(copies, max(6 * mml.TICKS_PER_MS, 0.35 * span))
+        soon = [copy for copy in copies if copy.voice - copy.click <= SOON_MS * mml.TICKS_PER_MS]
+        return nearest(soon, max(8 * mml.TICKS_PER_MS, 0.5 * span)) or usual, usual
 
 
 def click(starts, ticks, keys, volumes, first, last):
@@ -74,7 +84,7 @@ def click(starts, ticks, keys, volumes, first, last):
     return one, two, sum(power.get(i, 0) * ticks[i] for i in range(one, two))
 
 
-def place(bursts, sounds, frame_ticks, ticks, keys, volumes):
+def place(bursts, sounds, frame_ticks, ticks, keys, volumes, channels=4):
     """Where copies replace what the solver made: {first period: (first period after it, four lists of notes)}.
 
     sounds: (consonant, vowel, frames of the consonant, frames of the vowel)
@@ -92,32 +102,65 @@ def place(bursts, sounds, frame_ticks, ticks, keys, volumes):
         if made is None or starts[made[1]] - starts[made[0]] < SHORTEST_MS * ms:
             continue
         one, two, strength = made
-        copy = bursts.find(consonant, vowel, starts[two] - starts[one])
+        copy, usual = bursts.find(consonant, vowel, starts[two] - starts[one])
         if copy is None:
             continue
         begin = max(starts[one] + copy.click - BEFORE_MS * ms, first)
-        stop = starts[one] + copy.voice - 1.5 * ms
+        stop = min(starts[one] + copy.voice - 1.5 * ms, starts[two] + LATER_MS * ms)
         while two < len(ticks) and starts[two] < stop:
             two += 1
         while one and starts[one - 1] >= max(begin - HUSH_MS * ms, first) and all(
                 kind < 0 or kind == mml.QUIET for kind in keys[one - 1][1::2]):
             one -= 1
-        if two >= len(ticks) or starts[one] > begin:
-            begin = starts[one]
-        gain = min(max((strength / copy.strength) ** 0.5, SOFTER), LOUDER)
-        room, wait = starts[two] - starts[one], round(begin - starts[one])
-        found[one] = (two, [_fit(wave, wait, room, gain) for wave in copy.waves])
+        gain = _gain(strength, copy)
+        if usual and copy is not usual:
+            # The strengths of two copies cannot be compared well. So this one may be only a little louder than the other
+            gain = min(gain, max(SOFTER, _gain(strength, usual) * (_power(usual) / _power(copy)) ** 0.5 * 1.25))
+        waves = _fit(copy.waves, starts[two] - starts[one], gain)
+        found[one] = (two, _alone(waves) if channels == 1 else waves)
     return found
 
 
-def _fit(wave, wait, room, gain):
-    notes, used = [(wait, 0, 0.0)] if wait else [], wait
-    for count, cents, volume in wave:
-        count = min(count, room - used)
-        if count <= 0:
-            break
-        notes.append((count, cents, volume * gain))
-        used += count
-    if used < room:
-        notes.append((room - used, 0, 0.0))
-    return notes
+def _alone(waves):
+    """For a single channel: the strongest of the four waves, as strong as all of them together (four times the same)"""
+    power = [sum(count * volume ** 2 for count, _, volume in wave) for wave in waves]
+    most = max(power)
+    louder = min((sum(power) / (most or 1)) ** 0.5, ALONE)
+    return [[(count, cents, min(127, volume * louder)) for count, cents, volume in waves[power.index(most)]]] * 4
+
+
+def _gain(strength, copy):
+    return min(max((strength / copy.strength) ** 0.5, SOFTER), LOUDER)
+
+
+def _power(copy):
+    return sum(count * volume ** 2 for wave in copy.waves for count, _, volume in wave)
+
+
+def _fit(waves, room, gain):
+    """The notes of each wave for this many ticks. They end where the voice begins, without a silence between them."""
+    ends = [sum(count for count, _, _ in wave) for wave in waves]
+    power = np.zeros(max(ends))
+    for wave in waves:
+        at = 0
+        for count, _, volume in wave:
+            power[at:at + count] += volume ** 2
+            at += count
+    heard = np.flatnonzero(power)
+    begin, end = (int(heard[0]), int(heard[-1]) + 1) if len(heard) else (0, 0)
+    if end - begin > room:   # too long: what is around the loudest moment
+        end = min(end, max(begin + room, begin + int(np.argmax(power[begin:end])) + room // 2))
+        begin = end - room
+    fitted = []
+    for wave in waves:
+        notes, at = [(room - (end - begin), 0, 0.0)], 0
+        for count, cents, volume in wave + [(end, 0, 0.0)]:
+            inside = min(at + count, end) - max(at, begin)
+            at += count
+            if inside > 0:
+                if not volume and not notes[-1][2]:   # one silence, not two
+                    notes[-1] = (notes[-1][0] + inside, 0, 0.0)
+                else:
+                    notes.append((inside, cents, volume * gain))
+        fitted.append([note for note in notes if note[0]])
+    return fitted

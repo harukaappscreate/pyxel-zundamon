@@ -106,7 +106,8 @@ def native(folder):
     library.setup()
     library.sentence.argtypes = [ctypes.c_int, ctypes.c_float]
 
-    def solve(colour, breath, voiced, pitch, frame_ms):
+    def solve(colour, breath, voiced, pitch, frame_ms, channels):
+        library.set_preset(channels)
         for name, rows in (("colour_in", colour), ("breath_in", breath), ("voiced_in", voiced), ("pitch_in", pitch)):
             view(name, ctypes.c_float, rows.shape)[:] = rows
         count = library.sentence(len(colour), frame_ms)

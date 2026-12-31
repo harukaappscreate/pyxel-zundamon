@@ -30,7 +30,7 @@ class Player:
                 sound = pyxel.Sound()
                 sound.mml(code)
                 sounds.append(sound)
-            # Everything is made first, so that the four channels start together
+            # Everything is made first, so that all channels start together
             for channel, sound in enumerate(sounds):
                 pyxel.play(channel, sound)
         state = "playing" if self.playing() else "ready"

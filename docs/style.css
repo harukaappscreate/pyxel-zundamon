@@ -146,6 +146,34 @@ button.main {
   font-size: 0.9rem;
 }
 
+/* How many channels */
+.choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.choose label {
+  font-weight: 600;
+}
+
+.choose select {
+  min-width: 76px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+.choose .small {
+  flex: 1 1 220px;
+  min-height: 1.5em;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

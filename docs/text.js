@@ -26,11 +26,23 @@ export const TEXT = {
       other: "Something went wrong",
     },
     size: (count) => `(${count.toLocaleString("en-US")} characters in all)`,
+    free: (count) =>
+      count === 4
+        ? "With fewer, a game can use the rest for music and sounds."
+        : count === 3
+          ? "A game can use the other one for music or sounds."
+          : `A game can use the other ${count === 2 ? "two" : "three"} for music and sounds.`,
+    again: " Press Speak again.",
+    pieces: (count) =>
+      count === 1
+        ? "Pyxel alone plays it, on one channel."
+        : `Pyxel alone plays it. Play the ${count} pieces on channels 0 to ${count - 1} at the same time.`,
+    copyAll: (count) => (count === 1 ? "Copy the MML" : `Copy all ${count}`),
     channel: (index) => `Channel ${index}`,
     copy: "Copy",
     copyChannel: (index) => `Copy the MML of channel ${index}`,
     copied: (what, count) => `Copied: ${what} (${count.toLocaleString("en-US")} characters)`,
-    all: "all four channels",
+    all: (count) => (count === 1 ? "the MML" : `all ${count} channels`),
     python: "the Python program",
     link: "the link to MML Studio",
     notCopied: "Copying did not work. Use “Save as a file” instead.",
@@ -60,11 +72,19 @@ export const TEXT = {
       other: "うまくいきませんでした",
     },
     size: (count) => `（合わせて ${count.toLocaleString("ja-JP")} 文字）`,
+    free: (count) =>
+      count === 4 ? "数を減らすと、残りをゲームの曲や効果音に使えます。" : `残りの${4 - count}つは、曲や効果音に使えます。`,
+    again: "「しゃべる」で作り直します。",
+    pieces: (count) =>
+      count === 1
+        ? "Pyxel だけで鳴ります。使うのは1チャンネルだけです。"
+        : `Pyxel だけで鳴ります。${count}本を、チャンネル0〜${count - 1}で同時に鳴らしてください。`,
+    copyAll: (count) => (count === 1 ? "MML をコピー" : `${count}本まとめてコピー`),
     channel: (index) => `チャンネル${index}`,
     copy: "コピー",
     copyChannel: (index) => `チャンネル${index}の MML をコピー`,
     copied: (what, count) => `${what}をコピーしました（${count.toLocaleString("ja-JP")} 文字）`,
-    all: "4本",
+    all: (count) => (count === 1 ? "MML" : `${count}本`),
     python: "Python のプログラム",
     link: "MML Studio のリンク",
     notCopied: "コピーできませんでした。「ファイルに保存」を使ってください",

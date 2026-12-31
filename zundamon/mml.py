@@ -10,7 +10,6 @@ import random
 
 from pyxel_voice.sound import length
 
-CHANNELS = 4
 CLOCK = 1_789_773
 # At this tempo one tick is 28 clocks (0.016 ms), fine enough for the periods of a high voice
 TEMPO = 80_000
@@ -27,7 +26,12 @@ _POINTS = (0, 0.5, 1, 2, 3.5, 6)
 SHAPES = [None] + [
     [(point, 127 * math.exp(-math.pi * width * point / 1000)) for point in _POINTS]
     for width in (60, 130, 260, 500, 900)
-] + [[(0, 20), (0.9, 127), (2.2, 20), (5, 0)], [(0, 0), (1.5, 127), (3.5, 10), (6, 0)]]
+] + [[(0, 20), (0.9, 127), (2.2, 20), (5, 0)], [(0, 0), (1.5, 127), (3.5, 10), (6, 0)]] + [
+    # Shorter ones, only for waves from 1800 Hz: they make the voice clearer. solver.c counts on their places (8 to 10)
+    [(point, 127 * math.exp(-math.pi * 1600 * point / 1000)) for point in (0, 0.2, 0.45, 0.9, 1.8, 3.5)],
+    [(point, 127 * math.exp(-math.pi * 2600 * point / 1000)) for point in (0, 0.15, 0.3, 0.65, 1.3, 2.5)],
+    [(0, 127), (0.3, 35), (0.8, 0)],
+]
 # A breath sound is a wave whose pitch jumps every millisecond by up to this share
 SPREADS = (0.1, 0.3)
 HISS = round(TICKS_PER_MS)
@@ -81,8 +85,8 @@ def _notes(notes, volume, wave_next):
     return before, "".join(code), silence, loud
 
 
-def write(ticks, keys, volumes, volume=1.0, seed=1, clicks=None):
-    """Returns the MML of four channels.
+def write(ticks, keys, volumes, volume=1.0, seed=1, clicks=None, channels=4):
+    """Returns the MML of one to four channels.
 
     ticks: length of each period. keys: for each period and wave its divisor and its kind
     (0 and up: a shape, -1 and -2: breath). volumes: 0 to 1
@@ -92,7 +96,7 @@ def write(ticks, keys, volumes, volume=1.0, seed=1, clicks=None):
     # A fixed seed: the same sentence always gives the same sound
     rng = random.Random(seed)
     tracks = []
-    for channel in range(CHANNELS):
+    for channel in range(channels):
         code = [HEADER]
         silence = 0
         shape = 0
@@ -140,7 +144,7 @@ def write(ticks, keys, volumes, volume=1.0, seed=1, clicks=None):
                 count -= step
             if following:
                 code.append(TINY)
-        # All four stay equally long, and what follows starts without a shape
+        # All of them stay equally long, and what follows starts without a shape
         code.append(rest(silence))
         if shape:
             code.append("@ENV0")
@@ -149,5 +153,5 @@ def write(ticks, keys, volumes, volume=1.0, seed=1, clicks=None):
 
 
 def join(pieces):
-    """Joins the parts into four pieces of MML that play without a break."""
-    return [HEADER + "".join(piece[channel].removeprefix(HEADER) for piece in pieces) for channel in range(CHANNELS)]
+    """Joins the parts into one piece of MML for each channel. They play without a break."""
+    return [HEADER + "".join(code.removeprefix(HEADER) for code in codes) for codes in zip(*pieces, strict=True)]

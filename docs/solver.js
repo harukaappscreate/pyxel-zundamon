@@ -1,12 +1,13 @@
-// Opens solver.wasm, which finds the four waves for every period of the voice (its source is solver/solver.c).
+// Opens solver.wasm, which finds the waves for every period of the voice (its source is solver/solver.c).
 // SPDX-License-Identifier: MIT
 
 const PLACES = ["ints_in", "floats_in", "noise_in"]; // where the three parts of waves.bin go
 
 /**
  * program: solver.wasm, waves: waves.bin (both made by solver/build.py)
- * Returns a function: (colour, breath, voiced, pitch, length of a frame in ms) => [ticks, keys, volumes].
+ * Returns a function: (colour, breath, voiced, pitch, length of a frame in ms, channels) => [ticks, keys, volumes].
  * The first four are Float32Arrays with the numbers of each frame, one frame after the other.
+ * channels: 1 to 4. The numbers that come back always have room for four, those that are not used are silent.
  */
 export async function openSolver(program, waves) {
   const { instance } = await WebAssembly.instantiate(program, {});
@@ -25,12 +26,13 @@ export async function openSolver(program, waves) {
   });
   wasm.setup();
 
-  return (colour, breath, voiced, pitch, frameMs) => {
+  return (colour, breath, voiced, pitch, frameMs, channels) => {
     if (pitch.length > wasm.most_frames()) throw new Error("this part of the text is too long");
     put(wasm.colour_in(), colour);
     put(wasm.breath_in(), breath);
     put(wasm.voiced_in(), voiced);
     put(wasm.pitch_in(), pitch);
+    wasm.set_preset(channels);
     const count = wasm.sentence(pitch.length, frameMs);
     const { buffer } = wasm.memory;
     return [

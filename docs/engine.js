@@ -40,18 +40,18 @@ for name in ("sounds.bin", "speaking.bin", "bursts.bin"):
         files.append(file.read())
 voice = zundamon.Voice(*files)
 
-def solve(colour, breath, voiced, pitch, frame_ms):
+def solve(colour, breath, voiced, pitch, frame_ms, channels):
     parts = [to_js(np.ascontiguousarray(part, np.float32).ravel()) for part in (colour, breath, voiced, pitch)]
-    ticks, keys, volumes = (np.asarray(part.to_py()) for part in run_solver(*parts, frame_ms))
+    ticks, keys, volumes = (np.asarray(part.to_py()) for part in run_solver(*parts, frame_ms, channels))
     return ticks.tolist(), keys.reshape(-1, 8).tolist(), volumes.reshape(-1, 4).tolist()
 
 def read(sentence):
     return reading.words_from_csv(read_kanji(sentence))
 
-def begin(text, pitch, speed, intonation):
+def begin(text, pitch, speed, intonation, channels):
     """Returns the pieces of this text and the list of what nobody could read. Every text keeps its own"""
     unread = []
-    style = zundamon.Style(pitch=pitch, speed=speed, intonation=intonation)
+    style = zundamon.Style(pitch=pitch, speed=speed, intonation=intonation, channels=channels)
     return zundamon.build_pieces(text, voice, solve, read, style, unread), unread
 
 def advance(pieces):
@@ -156,11 +156,11 @@ export class Engine {
     this.python = python;
   }
 
-  /** Yields the four pieces of MML of each part. At last it returns the characters nobody could read. */
-  async *make(text, { pitch = 0, speed = 1, intonation = 1 } = {}) {
+  /** Yields the MML of each part, one piece for each channel (1 to 4). At last it returns the characters nobody could read. */
+  async *make(text, { pitch = 0, speed = 1, intonation = 1, channels = 4 } = {}) {
     await this.start();
     const get = (name) => this.python.globals.get(name);
-    const made = get("begin")(text, pitch, speed, intonation);
+    const made = get("begin")(text, pitch, speed, intonation, channels);
     const [pieces, unread] = made.toJs({ depth: 1 });
     made.destroy();
     const advance = get("advance");
@@ -207,10 +207,10 @@ async function openDictionary(content) {
   };
 }
 
-/** Joins the MML of all parts into four pieces that play without a break. */
+/** Joins the MML of all parts into one piece for each channel. They play without a break. */
 export function joinPieces(pieces, header) {
-  return [0, 1, 2, 3].map(
-    (channel) => header + pieces.map((piece) => piece[channel].slice(header.length)).join(""),
+  return pieces[0].map(
+    (_, channel) => header + pieces.map((piece) => piece[channel].slice(header.length)).join(""),
   );
 }
 

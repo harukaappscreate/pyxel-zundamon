@@ -1,7 +1,7 @@
 // Shapes the MML for copying and saving.
 // SPDX-License-Identifier: MIT
 
-/** One channel on each line: channels 0, 1, 2 and 3 from the top. */
+/** One channel on each line, channel 0 at the top. */
 export function toText(mml) {
   return mml.join("\n") + "\n";
 }
@@ -11,7 +11,7 @@ const STUDIO = "https://kitao.dev/pyxel/mml-studio/";
 const STUDIO_LIMIT = 60_000;
 
 /**
- * A link that opens Pyxel's own MML Studio with these four pieces in it, or null if it would be too long.
+ * A link that opens Pyxel's own MML Studio with these pieces in it, or null if it would be too long.
  * The Studio reads them from "?mml=": joined with ";", packed with deflate, written as base64url.
  */
 export async function studioLink(mml) {
@@ -43,7 +43,7 @@ for code in MML:
     sound = pyxel.Sound()
     sound.mml(code)
     sounds.append(sound)
-# Everything is made first, so that the four channels start together
+# Everything is made first, so that all channels start together
 for channel, sound in enumerate(sounds):
     pyxel.play(channel, sound)
 pyxel.show()

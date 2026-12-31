@@ -1,7 +1,10 @@
 """From a text to MML, with the solver as a library of this computer."""
 
+import re
+
 import numpy as np
 import pytest
+from conftest import ROOT
 
 import zundamon
 from pyxel_voice import japanese, labels
@@ -60,15 +63,49 @@ def test_every_sound_is_in_the_table(voice):
                 assert len(voice.table.unit(level, (left, consonant, vowel))) == 6
 
 
-def test_mml(reader, voice, solver):
+@pytest.mark.parametrize("channels", [1, 2, 3, 4])
+def test_mml(reader, voice, solver, channels):
     unread = []
-    pieces = zundamon.build_mml(TEXT, voice, solver, reader, unread=unread)
-    assert len(pieces) == 4 and not unread
+    style = zundamon.Style(channels=channels)
+    pieces = zundamon.build_mml(TEXT, voice, solver, reader, style, unread)
+    assert len(pieces) == channels and not unread
     assert all(piece.startswith(mml.HEADER) for piece in pieces)
-    assert pieces == zundamon.build_mml(TEXT, voice, solver, reader), "the same text gives the same MML"
+    assert pieces == zundamon.build_mml(TEXT, voice, solver, reader, style), "the same text gives the same MML"
+    assert len({round(sound.total_sec(), 5) for sound in make_sounds(pieces)}) == 1, "all channels are equally long"
     # Every wave is followed by the tiny note, so that the next one starts at its beginning
     for piece in pieces:
         assert piece.count("@1@0") <= piece.count(mml.TINY)
+        assert set(re.findall(r"@\d+", piece)) == {"@0", "@1"}, "only the triangle wave (@1 starts it from its beginning)"
+
+
+def test_four_channels_are_the_usual(reader, voice, solver):
+    four = zundamon.build_mml("ずんだもんなのだ", voice, solver, reader)
+    assert len(four) == 4
+    assert four == zundamon.build_mml("ずんだもんなのだ", voice, solver, reader, zundamon.Style(channels=4))
+    one, = zundamon.build_mml("ずんだもんなのだ", voice, solver, reader, zundamon.Style(channels=1))
+    assert len(one) < sum(map(len, four)) / 3
+    # The settings do not mix, whichever was used before
+    assert four == zundamon.build_mml("ずんだもんなのだ", voice, solver, reader)
+    for wrong in (0, 5, 1.5, "2"):
+        with pytest.raises(ValueError, match="channels"):
+            zundamon.Style(channels=wrong)
+
+
+def test_fades(voice, solver):
+    """solver.c and mml.py have to mean the same by the number of a fade, and the short ones are for high waves."""
+    source = (ROOT / "solver" / "solver.c").read_text(encoding="utf-8")
+    assert int(re.search(r"#define SHAPES (\d+)", source)[1]) == len(mml.SHAPES)
+    count = 200
+    pitch = np.linspace(200, 500, count, dtype=np.float32)
+    colour = np.full((count, table.COLOUR), -3, np.float32)
+    colour[:, 30:] = -4
+    breath = np.full((count, table.BREATH), -9, np.float32)
+    for channels in range(5):
+        _, keys, volumes = solver(colour, breath, np.ones(count, np.float32), pitch, table.FRAME_MS, channels)
+        waves = [(key[2 * c], key[2 * c + 1], c) for key in keys for c in range(4) if key[2 * c + 1] != mml.QUIET]
+        assert waves and max(c for _, _, c in waves) < (channels or 4)
+        assert max(kind for _, kind, _ in waves) < (len(mml.SHAPES) if channels else 8)
+        assert all(mml.CLOCK / 32 / divisor >= 1800 for divisor, kind, _ in waves if kind >= 8)
 
 
 def test_pyxel_accepts_the_mml(reader, voice, solver, tmp_path):
@@ -85,13 +122,14 @@ def test_nothing_to_speak(reader, voice, solver):
         zundamon.build_mml("★♪", voice, solver, reader)
 
 
-def test_clicks_are_copies(reader, voice, solver):
-    """The t of とおい is made of short notes, and all four channels stay equally long."""
+@pytest.mark.parametrize("channels", [1, 2, 3, 4])
+def test_clicks_are_copies(reader, voice, solver, channels):
+    """The t of とおい is made of short notes that end where the voice begins, and all channels stay equally long."""
     row, = rows("遠い星", reader)
     (sounds, pitch, loudness), = prosody.plan(row, voice.speaking)
     colour, breath, voiced = table.sentence(voice.table, sounds, pitch, loudness)
-    waves = solver(colour, breath, voiced, np.exp(pitch).astype(np.float32), table.FRAME_MS)
-    clicks = burst.place(voice.bursts, sounds, table.FRAME_MS * mml.TICKS_PER_MS, *waves)
+    waves = solver(colour, breath, voiced, np.exp(pitch).astype(np.float32), table.FRAME_MS, channels)
+    clicks = burst.place(voice.bursts, sounds, table.FRAME_MS * mml.TICKS_PER_MS, *waves, channels=channels)
     ticks = waves[0]
     starts = np.cumsum([0, *ticks])
     end = (sounds[0][3] + sounds[1][2]) * table.FRAME_MS * mml.TICKS_PER_MS
@@ -99,6 +137,44 @@ def test_clicks_are_copies(reader, voice, solver):
     assert starts[first] < end < starts[after] + 6 * mml.TICKS_PER_MS
     assert all(sum(count for count, _, _ in wave) == sum(ticks[first:after]) for wave in notes)
     assert max(count for wave in notes for count, _, level in wave if level) < 4 * mml.TICKS_PER_MS
+    assert any(wave[-1][2] for wave in notes), "no silence before the voice"
     for volume in (1.0, 0.3, 0.01):
-        sounds_made = make_sounds(mml.write(*waves, volume, clicks=clicks))
+        sounds_made = make_sounds(mml.write(*waves, volume, clicks=clicks, channels=channels))
         assert len({round(sound.total_sec(), 5) for sound in sounds_made}) == 1
+
+
+def test_a_copy_whose_voice_follows_soon(voice):
+    """Not the one of t+o whose voice begins 20 ms after the click: that one sounded like an echo."""
+    ms = mml.TICKS_PER_MS
+    copy, usual = voice.bursts.find("t", "o", 12 * ms)
+    assert (usual.voice - usual.click) / ms > 19 and (copy.voice - copy.click) / ms < 8
+    assert voice.bursts.find("t", "o", 60 * ms) == (None, None)
+    assert voice.bursts.find("m", "a", 12 * ms) == (None, None)
+
+
+def test_one_channel_has_the_whole_click(voice):
+    """One wave stands for all four, so it is the strongest one, and as strong as they are together."""
+    def power(wave):
+        return sum(count * volume ** 2 for count, _, volume in wave)
+
+    for copies in voice.bursts.copies.values():
+        for copy in copies:
+            waves = burst._fit(copy.waves, 1500, 0.5)
+            alone = burst._alone(waves)
+            assert len(alone) == 4 and all(wave == alone[0] for wave in alone)
+            assert sum(count for count, _, _ in alone[0]) == 1500
+            assert max(map(power, waves)) < power(alone[0]) <= sum(map(power, waves)) * 1.0001
+            assert power(alone[0]) > 0.9 * sum(map(power, waves))
+            assert max(volume for _, _, volume in alone[0]) <= 127
+    assert burst._alone([[(9, 0, 0.0)]] * 4) == [[(9, 0, 0.0)]] * 4
+
+
+def test_fitted_notes(voice):
+    """However much room there is, every channel fills it exactly."""
+    for copies in voice.bursts.copies.values():
+        for copy in copies:
+            for room in (1, 7, 300, 640, 1500, 4000):
+                waves = burst._fit(copy.waves, room, 0.5)
+                assert [sum(count for count, _, _ in wave) for wave in waves] == [room] * 4
+                assert all(count > 0 for wave in waves for count, _, _ in wave)
+                assert any(wave[-1][2] for wave in waves)

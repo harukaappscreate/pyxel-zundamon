@@ -66,6 +66,7 @@ const options = () => ({
   speed: Number($("speed").value),
   pitch: Number($("pitch").value),
   intonation: Number($("intonation").value),
+  channels: Number($("channels-select").value),
 });
 
 function speak() {
@@ -164,7 +165,10 @@ function setMml(value) {
   $("mml").hidden = !mml;
   $("copied").textContent = "";
   showStudio();
+  showChannels();
   if (!mml) return;
+  $("mml-pieces").textContent = t.pieces(mml.length);
+  $("copy-all").textContent = t.copyAll(mml.length);
   $("mml-size").textContent = t.size(mml.reduce((sum, code) => sum + code.length, 0));
   $("channels").replaceChildren(
     ...mml.map((code, channel) => {
@@ -227,7 +231,7 @@ function save() {
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }
 
-$("copy-all").addEventListener("click", () => copy(toText(mml), t.all));
+$("copy-all").addEventListener("click", () => copy(toText(mml), t.all(mml.length)));
 $("copy-python").addEventListener("click", () => copy(toPython(mml), t.python));
 $("save").addEventListener("click", save);
 $("copy-studio").addEventListener("click", () => copy(studio, t.link));
@@ -250,6 +254,13 @@ const showStyle = () => {
 };
 for (const id of Object.keys(SHOW)) $(id).addEventListener("input", showStyle);
 
+/** What is left for a game, and that the MML below is still the one from before the choice */
+function showChannels() {
+  const count = options().channels;
+  $("channels-free").textContent = t.free(count) + (mml && mml.length !== count ? t.again : "");
+}
+$("channels-select").addEventListener("change", showChannels);
+
 // -------------------- The language of the page --------------------
 
 function setLanguage(next) {
@@ -271,6 +282,7 @@ function setLanguage(next) {
     }),
   );
   showStyle(); // a browser may remember the sliders after a reload
+  showChannels();
   if (mml) setMml(mml);
   show();
 }
